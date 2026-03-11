@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life XP Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+    .grid { display: grid; gap: 16px; }
+    .cards-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    }
+    .label { font-size: 14px; color: #6b7280; margin-bottom: 6px; }
+    .big { font-size: 28px; font-weight: 700; }
+    .small { font-size: 14px; color: #6b7280; }
+    .section-title { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+    .progress-wrap { margin-top: 8px; }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .progress-bar, .mini-bar {
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar { height: 16px; }
+    .mini-bar { height: 10px; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      transition: width 0.25s ease;
+    }
+    .mini-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #06b6d4);
+      transition: width 0.25s ease;
+    }
+    .form-grid { display: grid; gap: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input, select, button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 16px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    button {
+      border: none;
+      background: #111827;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      background: #e5e7eb;
+      color: #111827;
+      margin-top: 10px;
+    }
+    .stats-list, .log-list { display: grid; gap: 12px; }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+    .xp-badge { font-weight: 700; white-space: nowrap; }
+    .muted-box {
+      margin-top: 16px;
+      border: 1px dashed #cbd5e1;
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      color: #475569;
+    }
+    .empty {
+      color: #6b7280;
+      text-align: center;
+      padding: 18px 8px;
+      border: 1px dashed #d1d5db;
+      border-radius: 14px;
+      background: #fafafa;
+    }
+    @media (min-width: 768px) {
+      .main-layout { grid-template-columns: 2fr 1fr; align-items: start; }
+      .form-grid.two { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">Life XP Tracker</div>
+    <div class="subtitle">Track what you do and turn your habits into levels.</div>
+
+    <div class="grid main-layout">
+      <div class="grid">
+        <div class="card">
+          <div class="grid cards-3">
+            <div>
+              <div class="label">Current Rank</div>
+              <div id="currentRank" class="big">Beginner</div>
+              <div id="currentLevel" class="small">Level 1</div>
+            </div>
+            <div>
+              <div class="label">Total XP</div>
+              <div id="totalXp" class="big">0</div>
+              <div class="small">All categories combined</div>
+            </div>
+            <div>
+              <div class="label">Next Goal</div>
+              <div id="nextGoal" class="big">Apprentice</div>
+              <div id="xpLeft" class="small">100 XP left</div>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-head">
+              <span id="progressLabel">Progress to Apprentice</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="mainProgress" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Add Activity</div>
+          <div class="form-grid">
+            <div>
+              <label for="activity">What did you do?</label>
+              <input id="activity" type="text" placeholder="Example: Finished my workout, studied 1 hour, saved 20€" />
+            </div>
+            <div class="form-grid two">
+              <div>
+                <label for="category">Category</label>
+                <select id="category">
+                  <option value="discipline">Discipline</option>
+                  <option value="social">Social</option>
+                  <option value="strength">Strength</option>
+                  <option value="financial">Financial</option>
+                  <option value="mental">Mental</option>
+                </select>
+              </div>
+              <div>
+                <label for="points">XP points</label>
+                <input id="points" type="number" min="1" value="10" />
+              </div>
+            </div>
+            <div>
+              <button id="addBtn">Add XP</button>
+              <button id="resetBtn" class="secondary-btn" type="button">Reset All Progress</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Activity Log</div>
+          <div id="logList" class="log-list"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="section-title">Category Stats</div>
+          <div id="statsList" class="stats-list"></div>
+        </div>
+        <div class="muted-box">
+          <div style="font-weight:700; color:#111827; margin-bottom:8px;">Current level system</div>
+          <div>Level 1 — Beginner — 0 XP</div>
+          <div>Level 2 — Apprentice — 100 XP</div>
+          <div>Level 3 — Warrior — 250 XP</div>
+          <div>Level 4 — Elite — 500 XP</div>
+          <div>Level 5 — Legend — 1000 XP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      { level: 1, title: 'Beginner', xpRequired: 0 },
+      { level: 2, title: 'Apprentice', xpRequired: 100 },
+      { level: 3, title: 'Warrior', xpRequired: 250 },
+      { level: 4, title: 'Elite', xpRequired: 500 },
+      { level: 5, title: 'Legend', xpRequired: 1000 }
+    ];
+
+    const CATEGORY_META = {
+      discipline: { label: 'Discipline' },
+      social: { label: 'Social' },
+      strength: { label: 'Strength' },
+      financial: { label: 'Financial' },
+      mental: { label: 'Mental' }
+    };
+
+    const DEFAULT_STATE = {
+      stats: { discipline: 0, social: 0, strength: 0, financial: 0, mental: 0 },
+      logs: []
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('xp-tracker-state');
+        return saved ? JSON.parse(saved) : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem('xp-tracker-state', JSON.stringify(state));
+    }
+
+    function getTotalXp() {
+      return Object.values(state.stats).reduce((sum, n) => sum + n, 0);
+    }
+
+    function getLevelInfo(totalXp) {
+      let current = LEVELS[0];
+      for (const level of LEVELS) {
+        if (totalXp >= level.xpRequired) current = level;
+      }
+      const currentIndex = LEVELS.findIndex(l => l.level === current.level);
+      const next = LEVELS[currentIndex + 1] || null;
+
+      if (!next) {
+        return { current, next: null, progress: 100, xpNeededForNext: 0 };
+      }
+
+      const range = next.xpRequired - current.xpRequired;
+      const progress = Math.max(0, Math.min(100, ((totalXp - current.xpRequired) / range) * 100));
+      return { current, next, progress, xpNeededForNext: next.xpRequired - totalXp };
+    }
+
+    let state = loadState();
+
+    const currentRankEl = document.getElementById('currentRank');
+    const currentLevelEl = document.getElementById('currentLevel');
+    const totalXpEl = document.getElementById('totalXp');
+    const nextGoalEl = document.getElementById('nextGoal');
+    const xpLeftEl = document.getElementById('xpLeft');
+    const progressLabelEl = document.getElementById('progressLabel');
+    const progressPercentEl = document.getElementById('progressPercent');
+    const mainProgressEl = document.getElementById('mainProgress');
+    const statsListEl = document.getElementById('statsList');
+    const logListEl = document.getElementById('logList');
+    const activityEl = document.getElementById('activity');
+    const categoryEl = document.getElementById('category');
+    const pointsEl = document.getElementById('points');
+
+    function renderStats() {
+      statsListEl.innerHTML = '';
+      Object.entries(CATEGORY_META).forEach(([key, meta]) => {
+        const value = state.stats[key] || 0;
+        const progress = Math.min(100, (value / 300) * 100);
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <div class="row-between">
+            <div>${meta.label}</div>
+            <div class="small">${value} XP</div>
+          </div>
+          <div class="mini-bar"><div class="mini-fill" style="width:${progress}%"></div></div>
+        `;
+        statsListEl.appendChild(wrap);
+      });
+    }
+
+    function renderLogs() {
+      logListEl.innerHTML = '';
+      if (state.logs.length === 0) {
+        logListEl.innerHTML = '<div class="empty">No activities yet. Add your first XP task.</div>';
+        return;
+      }
+
+      state.logs.forEach((log) => {
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        item.innerHTML = `
+          <div>
+            <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(log.text)}</div>
+            <div class="small">${CATEGORY_META[log.category].label}</div>
+          </div>
+          <div class="xp-badge">+${log.points} XP</div>
+        `;
+        logListEl.appendChild(item);
+      });
+    }
+
+    function renderHeader() {
+      const totalXp = getTotalXp();
+      const levelInfo = getLevelInfo(totalXp);
+      currentRankEl.textContent = levelInfo.current.title;
+      currentLevelEl.textContent = `Level ${levelInfo.current.level}`;
+      totalXpEl.textContent = totalXp;
+      nextGoalEl.textContent = levelInfo.next ? levelInfo.next.title : 'Maxed';
+      xpLeftEl.textContent = levelInfo.next ? `${levelInfo.xpNeededForNext} XP left` : 'You reached the top rank';
+      progressLabelEl.textContent = `Progress to ${levelInfo.next ? levelInfo.next.title : 'Legend'}`;
+      progressPercentEl.textContent = `${Math.round(levelInfo.progress)}%`;
+      mainProgressEl.style.width = `${levelInfo.progress}%`;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderStats();
+      renderLogs();
+      saveState();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const text = activityEl.value.trim();
+      const category = categoryEl.value;
+      const points = Number(pointsEl.value);
+
+      if (!text || !category || Number.isNaN(points) || points <= 0) return;
+
+      state.stats[category] += points;
+      state.logs.unshift({ id: Date.now(), text, category, points });
+
+      activityEl.value = '';
+      pointsEl.value = 10;
+      renderAll();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Reset all XP and activities?')) return;
+      state = structuredClone(DEFAULT_STATE);
+      renderAll();
+    });
+
+    activityEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('addBtn').click();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
